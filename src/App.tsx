@@ -1,20 +1,13 @@
-import CodePanel from './components/CodePanel';
-import CanvasPanel from './components/CanvasPanel';
-import ControlBar from './components/ControlBar';
+import {Routes, Route} from 'react-router-dom';
+import MainPage from './pages/MainPage';
+import TestPage from './pages/TestPage';
 import './App.css';
 
 export default function App() {
   return (
-    <div className="app-grid">
-      <div className="panel-code">
-        <CodePanel />
-      </div>
-      <div className="panel-canvas">
-        <CanvasPanel />
-      </div>
-      <div className="panel-controls">
-        <ControlBar />
-      </div>
-    </div>
+    <Routes>
+      <Route path="/" element={<MainPage />} />
+      <Route path="/test" element={<TestPage />} />
+    </Routes>
   );
 }

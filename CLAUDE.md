@@ -305,6 +305,40 @@ src/
 
 ## Development Notes
 
+### Motion Canvas Text Rendering Pattern
+
+**Problem**: When creating custom Node components with text props, using `text={() => this.propName()}` doesn't work even with `declare readonly` signals.
+
+**Solution**: Extract prop values in constructor and use them directly in JSX:
+
+```typescript
+export class ValueNode extends Node {
+  public declare readonly label: SimpleSignal<string, this>;
+  public declare readonly dataValue: SimpleSignal<number, this>;
+
+  public constructor(props: ValueNodeProps) {
+    super(props);
+
+    // Extract values from props (handles both plain values and signals)
+    const labelValue = typeof props.label === 'function' ? props.label() : props.label;
+    const dataValueNum = typeof props.dataValue === 'function' ? props.dataValue() : props.dataValue;
+
+    this.add(
+      <Txt text={labelValue} ... />  // Use extracted value directly
+      <Txt text={`${dataValueNum}`} ... />  // Convert to string
+    );
+  }
+}
+```
+
+**For dynamic values** (that change during animation), use `createSignal()` instead:
+```typescript
+public readonly gradValue = createSignal(0);
+// Then in JSX:
+<Txt text={() => this.gradValue().toFixed(1)} ... />
+// And update via: aNode().gradValue(newValue)
+```
+
 ### Similar Projects for Reference
 - [The Illustrated Transformer](http://jalammar.github.io/illustrated-transformer/)
 - [Transformer Explainer](https://poloclub.github.io/transformer-explainer/)

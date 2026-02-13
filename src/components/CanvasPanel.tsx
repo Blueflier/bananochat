@@ -13,6 +13,8 @@ export default function CanvasPanel() {
   const setCurrentStep = useVisualizationStore(s => s.setCurrentStep);
   const setSlides = useVisualizationStore(s => s.setSlides);
   const setInfo = useVisualizationStore(s => s.setInfo);
+  const setPresenterUnsubscribes = useVisualizationStore(s => s.setPresenterUnsubscribes);
+  const cleanupPresenter = useVisualizationStore(s => s.cleanupPresenter);
 
   // Effect 1: Initialize presenter once on mount
   useEffect(() => {
@@ -32,16 +34,19 @@ export default function CanvasPanel() {
     setPresenter(presenter);
 
     // Subscribe to presenter events
-    presenter.onSlidesChanged.subscribe(slides => {
+    const slidesUnsub = presenter.onSlidesChanged.subscribe(slides => {
       setSlides(slides);
     });
 
-    presenter.onInfoChanged.subscribe(info => {
+    const infoUnsub = presenter.onInfoChanged.subscribe(info => {
       setInfo(info);
       if (info.index !== null) {
         setCurrentStep(info.index);
       }
     });
+
+    // Store cleanup functions
+    setPresenterUnsubscribes([slidesUnsub, infoUnsub]);
 
     // Start presentation with initial scene
     const initialScene = getSceneById(currentSceneId);
@@ -59,6 +64,9 @@ export default function CanvasPanel() {
 
     // Cleanup on unmount
     return () => {
+      // Clean up subscriptions
+      cleanupPresenter();
+
       if (presenterRef.current) {
         presenterRef.current.abort();
         presenterRef.current = null;
@@ -88,7 +96,7 @@ export default function CanvasPanel() {
       return;
     }
 
-    // Navigate to that slide
+    // Navigate to that slide (this will trigger onInfoChanged which updates currentStep)
     presenter.requestSlide(firstSlide);
   }, [currentSceneId]); // Run when scene ID changes
 

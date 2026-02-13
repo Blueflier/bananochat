@@ -23,7 +23,11 @@ export class ValueNode extends Node {
   public readonly gradOpacity = createSignal(0);
 
   public constructor(props: ValueNodeProps) {
-    super({...props});
+    super(props);
+
+    // Get the actual values from props (Motion Canvas may have initialized these as signals)
+    const labelValue = typeof props.label === 'function' ? props.label() : props.label;
+    const dataValueNum = typeof props.dataValue === 'function' ? props.dataValue() : props.dataValue;
 
     this.add(
       <Rect
@@ -45,17 +49,18 @@ export class ValueNode extends Node {
           alignItems={'center'}
           justifyContent={'center'}
           layout
+          direction={'row'}
           gap={8}
         >
           <Txt
-            text={() => this.label()}
+            text={labelValue}
             fill={'#79c0ff'}
             fontSize={18}
             fontWeight={700}
             fontFamily={'JetBrains Mono, monospace'}
           />
           <Txt
-            text={() => this.dataValue().toFixed(1)}
+            text={`${dataValueNum}`}
             fill={'#c9d1d9'}
             fontSize={16}
             fontFamily={'JetBrains Mono, monospace'}
